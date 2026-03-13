@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Package Delivery Tracking System</title>
+    <!-- Use a simple CSS framework to meet the "WOW" criteria and make it look premium -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 900px;
+            margin-top: 40px;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            border: none;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(13, 110, 253, 0.4);
+        }
+        .table {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .table thead {
+            background-color: #e9ecef;
+        }
+        .badge-dispatched { background-color: #ffc107; color: #000; }
+        .badge-intransit { background-color: #17a2b8; }
+        .badge-delivered { background-color: #28a745; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 class="text-center mb-4 text-primary fw-bold">Smart Package Delivery Tracking System</h2>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong th:text="${successMessage}"></strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong th:text="${errorMessage}"></strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Registration Form -->
+    <div class="card">
+        <div class="card-header">
+            Register New Package
+        </div>
+        <div class="card-body p-4">
+            <form th:action="@{/save}" th:object="${package}" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="trackingId" class="form-label">Tracking ID</label>
+                        <input type="text" class="form-control" id="trackingId" th:field="*{trackingId}" required placeholder="e.g., PKG12345">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="destinationCity" class="form-label">Destination City</label>
+                        <input type="text" class="form-control" id="destinationCity" th:field="*{destinationCity}" required placeholder="City name">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="senderName" class="form-label">Sender Name</label>
+                        <input type="text" class="form-control" id="senderName" th:field="*{senderName}" required placeholder="Full Name">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="receiverName" class="form-label">Receiver Name</label>
+                        <input type="text" class="form-control" id="receiverName" th:field="*{receiverName}" required placeholder="Full Name">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="deliveryStatus" class="form-label">Delivery Status</label>
+                        <select class="form-select" id="deliveryStatus" th:field="*{deliveryStatus}" required>
+                            <option value="" disabled selected>Select Status</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="In Transit">In Transit</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Submit Package</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tracking Table -->
+    <div class="card border-0">
+        <div class="card-header bg-dark">
+            Package Tracking List
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tracking ID</th>
+                            <th>Sender Name</th>
+                            <th>Receiver Name</th>
+                            <th>Destination City</th>
+                            <th>Delivery Status</th>
+                            <th>Created Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pkg : ${packages}">
+                            <td class="fw-bold" th:text="${pkg.id}"></td>
+                            <td class="text-primary" th:text="${pkg.trackingId}"></td>
+                            <td th:text="${pkg.senderName}"></td>
+                            <td th:text="${pkg.receiverName}"></td>
+                            <td th:text="${pkg.destinationCity}"></td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${pkg.deliveryStatus == 'Dispatched' ? 'badge-dispatched' : (pkg.deliveryStatus == 'In Transit' ? 'badge-intransit' : 'badge-delivered')}"
+                                      th:text="${pkg.deliveryStatus}">
+                                </span>
+                            </td>
+                            <td class="text-muted small" th:text="${#temporals.format(pkg.createdTime, 'dd-MMM-yyyy HH:mm:ss')}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(packages)}">
+                            <td colspan="7" class="text-center text-muted py-4">No packages registered yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
